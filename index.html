@@ -537,6 +537,9 @@ body.auth-mode .tab-bar { display: none !important; }
   display: flex; align-items: flex-end; justify-content: center;
   animation: maskIn 0.2s ease;
 }
+/* FIX(删除确认)：确认框与弹层同为 z-index 50 时，后追加的详情弹层会盖住它，
+   导致账单详情里点“删除”后确认框看不见也点不到（回归两次复现）。确认框必须永远在最上层。 */
+#confirmDialog { z-index: 70; }
 @keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
 .sheet {
   background: #fff;
