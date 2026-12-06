@@ -10,6 +10,15 @@ const CACHE_KEY = 'bk_cache';
 const PENDING_KEY = 'bk_pending';
 export const DEFAULT_API = 'https://api.andru.de5.net';
 
+// FIX(T1): Worker 自带域名下默认走同源 /api，避免跨域 CORS 白名单缺失导致
+// 主域名注册/登录/同步被浏览器拦截（Failed to fetch）。同源时返回 ''，
+// fetch('' + '/api/...') 即请求相对路径；其他域名（如 GitHub Pages）仍用 DEFAULT_API。
+function defaultApiBase() {
+  const h = location.hostname;
+  if (h === 'app.andru.de5.net' || h === 'app.andru.work') return '';
+  return DEFAULT_API;
+}
+
 // 请求超时：超时视为网络失败（可排队补传），不等浏览器默认超时
 const FETCH_TIMEOUT = 15000;
 // 缓存超过 ~4MB 时只保留最近 2000 条交易
@@ -38,7 +47,7 @@ function setSession(token, username) {
 }
 
 function apiBase() {
-  return (loadSettings().apiBase || DEFAULT_API).replace(/\/+$/, '');
+  return (loadSettings().apiBase || defaultApiBase()).replace(/\/+$/, '');
 }
 
 // ---- 认证接口 ----
